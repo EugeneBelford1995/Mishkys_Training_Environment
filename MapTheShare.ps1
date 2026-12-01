@@ -1,0 +1,1 @@
+﻿New-PSDrive -Name "I" -PSProvider "FileSystem" -Root "\\DF-Share\Share" -Persist -Scope Global

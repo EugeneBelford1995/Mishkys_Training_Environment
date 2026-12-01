@@ -1,0 +1,73 @@
+Training env for 25Bs, 35Ts, etc:
+2 DCs and 3 member servers:
+PDC
+DC
+File Server
+IIS webserver
+Client
+
+
+Create user accounts via CSV
+Create a share drive and upload data to it
+Create a portal, aka IIS
+Setup DFSR between shares on the file and web servers
+Setup Windows LAPS on the client
+
+OUs:
+Member Servers
+Clients
+User Accounts
+
+Write a function named something like Break-Environment with a menu of issues/scenarios to pick from.
+(Maybe different menus entirely by category: user issues, computer issues, networking issues, etc.)
+
+
+Issues to create:
+
+Network Related: 
+Disable the NIC on the client
+Set Windows FW to "block all"
+Set the IIS or the share drive's name to 127.0.0.1 in a client's host file
+Flip two digits in the subnet mask on the client.
+Screw up the IIS or share drive's DNS record
+
+Sync issue:
+Take the PDC offline
+Remove a member server from the domain and change the local admin's password [force the students to re-access the VM]
+Break the R in DFSR so students have to troubleshoot a sync issue.
+
+
+User/Data/random issues:
+Set a member server's IP to the same as one of the DCs
+Knock a member server off the domain, aka cause "Trust account could not be verified" error
+Set both smartcard login required and user must change password at next login
+Flip 2 characters in a user's SamAccountName
+Remove all ACEs from a folder on the share drive
+Remove a user from the group they were in that's required to read the data on the share drive.
+
+Use 2LT Sobel, 2LT Dike, Jen Barber, and Bill Lumbergh as the clueless person who screwed up the settings.
+
+
+
+#Set DNS forwarders to 8.8.8.8 and 8.8.4.4 (aka Google)
+$ADRoot = (Get-ADDomain).DistinguishedName
+$DCs = (Get-ADComputer -Filter * -SearchBase "ou=domain controllers,$ADRoot").Name
+ForEach($DC in $DCs)
+{
+Invoke-Command $DC {Set-DnsServerForwarder -IPAddress "8.8.8.8", "8.8.4.4" -PassThru}
+}
+
+#Verify
+ForEach($DC in $DCs)
+{
+$DC
+Invoke-Command $DC {(Get-DnsServerForwarder).IPAddress.IPAddressToString}
+}
+
+
+
+After the issue is created the function should output a message with a username, computername, and verbiage like "I can't hit the share drive" or "I can't open my folder".
+
+For knocking things offline disconnect the VM from the vSW and/or put it on a different vSW that's itself offline. Basically simulate the CAT5 coming unplugged.
+
+Make sure mini GOAD and the functions for test.local are on Google Drive and we can start writing this while Mishka is at Duke.

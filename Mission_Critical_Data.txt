@@ -1,0 +1,3 @@
+This is merely a placeholder. Imagine it's map data, CONOPs, 5Ws, whatever. 
+
+The point is your CDR's account requires constant access to this. If they can't read this file then it's a big deal.
