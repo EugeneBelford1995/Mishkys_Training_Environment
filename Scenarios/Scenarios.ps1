@@ -1,4 +1,4 @@
-﻿#shop.local Ent Admin:
+#shop.local Ent Admin:
 [string]$userName = "DumpsterFire\Break.Glass"
 [string]$userPassword = 'HolyShitThisIsADumpsterFire!'
 # Convert to SecureString
@@ -213,13 +213,16 @@ Set-Alias -Name Run-Scenario8 -Value Cause-IPConflict
 
 function Screwup-Account 
 {
-Invoke-Command -VMName "DF-DC1" {Set-ADUser -Identity "CDR" -SmartcardLogonRequired $true -ChangePasswordAtLogon $true} -Credential $ThirdDomainAdminCredObject
+Invoke-Command -VMName "DF-DC1" {Set-ADUser -Identity "CDR" -SmartcardLogonRequired $true -PasswordNeverExpires $false -ChangePasswordAtLogon $true} -Credential $ThirdDomainAdminCredObject
 }
 
 #Instructor fix
 function Fix-Scenario9
 {
-Invoke-Command -VMName "DF-DC1" {Set-ADUser -Identity "CDR" -SmartcardLogonRequired $false -ChangePasswordAtLogon $false} -Credential $ThirdDomainAdminCredObject
+Invoke-Command -VMName "DF-DC1" -Credential $ThirdDomainAdminCredObject -ScriptBlock {
+Set-ADUser -Identity "CDR" -SmartcardLogonRequired $false -ChangePasswordAtLogon $false
+Set-ADAccountPassword -Identity "CDR" -Reset -NewPassword (ConvertTo-SecureString -AsPlainText 'WhenWillItBeBackUp?' -Force)
+} 
 #Confirm
 Invoke-Command -VMName "DF-DC1" {Get-ADUser "CDR" -Properties * | Select-Object SamAccountName, UserPrincipalName, SmartcardLogonRequired, ChangePasswordAtLogon} -Credential $ThirdDomainAdminCredObject
 }
@@ -291,7 +294,7 @@ Set-Alias -Name Run-Scenario11 -Value FUBAR-Share
 
 function Remove-CDR 
 {
-Invoke-Command -VMName "DF-DC1" {Remove-ADGroupMember -Identity "CommandGroup" -Members "CDR"} -Credential $ThirdDomainAdminCredObject
+Invoke-Command -VMName "DF-DC1" {$ConfirmPreference = 'None' ; Remove-ADGroupMember -Identity "CommandGroup" -Members "CDR" -Confirm:$false} -Credential $ThirdDomainAdminCredObject
 }
 
 function Fix-Scenario12
@@ -317,7 +320,7 @@ Set-Service -Name "W3SVC" -StartupType Disabled
 function Fix-Scenario13
 {
 Invoke-Command -VMName "DF-Portal" -Credential $ThirdDomainAdminCredObject -ScriptBlock {
-Start-Service -Name "W3SVC" -Force
+Start-Service -Name "W3SVC"
 Set-Service -Name "W3SVC" -StartupType Automatic
 }
 #Confirm
